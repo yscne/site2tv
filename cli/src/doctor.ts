@@ -18,10 +18,16 @@ export async function doctor(): Promise<Check[]> {
 
   const java = await run("java", ["-version"]).then((r) => r.stderr, () => "");
   const version = Number(/version "(\d+)/.exec(java)?.[1] ?? 0);
-  add(version >= 17, version ? `Java ${version}` : "Java", "Install JDK 17 or newer");
+  const javaFix = process.platform === "darwin"
+    ? "Install JDK 17 or newer (e.g. brew install --cask temurin@17)"
+    : "Install JDK 17 or newer (e.g. sudo apt install openjdk-17-jdk)";
+  add(version >= 17, version ? `Java ${version}` : "Java", javaFix);
 
   const sdk = findSdk();
-  add(!!sdk, sdk ? `Android SDK in ${sdk}` : "Android SDK", "Install Android Studio, or run: brew install --cask android-commandlinetools");
+  const sdkFix = process.platform === "darwin"
+    ? "Install Android Studio, or run: brew install --cask android-commandlinetools"
+    : "Install Android Studio or Android command-line tools and set ANDROID_HOME";
+  add(!!sdk, sdk ? `Android SDK in ${sdk}` : "Android SDK", sdkFix);
   if (sdk) {
     const has = (path: string) => existsSync(join(sdk, path));
     const platforms = has("platforms") ? readdirSync(join(sdk, "platforms")) : [];

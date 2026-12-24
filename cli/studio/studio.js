@@ -195,7 +195,7 @@ async function status(initial = false) {
     if (job.busy) setTimeout(status, 700);
   } catch (e) {
     setBusy(false);
-    error("Lost connection. Reopen Site2TV.command and reload this page. " + e.message);
+    error("Lost connection. Restart Site2TV and reload this page. " + e.message);
   }
 }
 async function start(path, input) {

@@ -150,14 +150,18 @@ export function studio(run = adb, build = buildApp, out = join(root, "dist")) {
   });
 }
 
-if (import.meta.main) {
+export function startStudio() {
   const url = "http://127.0.0.1:43127";
   function open() {
     console.log("Site2TV • " + url + "\nKeep this window open while building. Press Ctrl+C to stop.");
     if (process.platform === "darwin") execFile("open", [url], () => {});
+    else if (process.platform === "linux" && (process.env.DISPLAY || process.env.WAYLAND_DISPLAY))
+      execFile("xdg-open", [url], () => {});
   }
-  studio().on("error", async (error: NodeJS.ErrnoException) => {
+  return studio().on("error", async (error: NodeJS.ErrnoException) => {
     if (error.code === "EADDRINUSE" && await fetch(url + "/health").then(r => r.text()).catch(() => "") === "Site2TV") open();
     else { console.error(error.message); process.exitCode = 1; }
   }).listen(43127, "127.0.0.1", open);
 }
+
+if (import.meta.main) startStudio();

@@ -3,9 +3,11 @@ import { parseArgs } from "node:util";
 import { adb } from "./android.ts";
 import { buildApp, previewApp } from "./build.ts";
 import { doctor } from "./doctor.ts";
+import { startStudio } from "./studio.ts";
 
 const HELP = `site2tv: turn a video website into an Android TV app
 
+  site2tv                                   Open the web UI
   site2tv preview <url> [--name <name>] [--profile <name|file.json|none>]
   site2tv build <url> [--name <name>] [--profile <name|file.json|none>]
                 [--banner <image>] [--out <file.apk>]
@@ -29,6 +31,8 @@ async function main(): Promise<void> {
 
   if (values.help) {
     console.log(HELP);
+  } else if (positionals.length === 0 || (command === "ui" && positionals.length === 1)) {
+    startStudio();
   } else if (command === "preview" && target) {
     console.log(JSON.stringify(previewApp(target, values), null, 2));
   } else if (command === "build" && target) {
