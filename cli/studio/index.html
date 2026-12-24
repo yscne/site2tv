@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="studio" content="__TOKEN__">
+<title>Site2TV · App builder</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/studio.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><svg width="36" height="32" viewBox="0 0 36 32" fill="none" aria-hidden="true"><rect x="2" y="3" width="32" height="22" rx="5" stroke="currentColor" stroke-width="2.5"/><path d="M15 8.5v11l9-5.5z" fill="currentColor"/><path d="M12 30h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Site2TV</strong>
+  <button id="help" class="quiet">Help &amp; tips <span>?</span></button>
+</div></header>
+<main class="wrap">
+<section>
+  <h1>Make a TV app<span>.</span></h1>
+  <p>Turn a website into an app for Android TV or Google TV.</p>
+  <form id="builder">
+    <fieldset id="fields">
+      <label for="url"><span class="step">1</span> Paste a website address</label>
+      <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="hint" placeholder="Example: example.com" required maxlength="4096">
+      <small id="hint" aria-live="polite">Try <button type="button" id="example" class="link">archive.org</button> or paste a link from your browser.</small>
+      <label for="name">App name <em>Optional</em></label>
+      <input id="name" placeholder="Leave blank to use the website’s name" maxlength="80">
+      <div class="row"><label for="tv"><span class="step">2</span> Choose your TV</label><button type="button" id="refresh" class="link">↻ Refresh</button></div>
+      <select id="tv" aria-describedby="connection"><option value="">Save to this computer only</option></select>
+      <small id="connection" role="status">Looking for your TV…</small>
+      <button type="button" id="connect" class="link">Don’t see your TV? Connect it here</button>
+      <details><summary>Optional settings</summary>
+        <label for="profile">Website settings</label>
+        <select id="profile">
+          <option value="">Detect automatically</option><option value="none">Generic website</option>
+          <option value="peertube">PeerTube</option><option value="internet-archive">Internet Archive</option>
+        </select>
+        <small>Leave this on automatic for most websites. Choose Generic website to skip site-specific settings.</small>
+        <label for="banner">Picture for the TV’s Apps menu <em>Optional</em></label>
+        <input id="banner" type="file" accept="image/png,image/jpeg,image/webp">
+        <small>Use a wide picture (16:9) up to 5 MB in PNG, JPEG or WebP format. Otherwise we’ll make one for you.</small>
+      </details>
+      <h2 class="action"><span class="step">3</span> <span id="actionTitle">Create your app</span></h2>
+      <small id="before" aria-live="polite">Keep this window open. Creating the app can take a few minutes.</small>
+      <button id="submit" aria-describedby="before" class="primary">Create &amp; save app</button>
+    </fieldset>
+  </form>
+  <div id="error" role="alert" hidden></div>
+</section>
+<aside>
+  <div class="stage">
+    <div class="tv">
+      <svg viewBox="0 0 600 338" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#414fa0"/><stop offset=".42" stop-color="#da8994"/><stop offset=".74" stop-color="#ffc18b"/></linearGradient>
+          <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#e8a093"/><stop offset="1" stop-color="#464383"/></linearGradient>
+          <radialGradient id="glow"><stop stop-color="#ffdb89"/><stop offset="1" stop-color="#ffad7e" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h600v338H0z"/>
+        <circle cx="411" cy="135" r="148" fill="url(#glow)"/><circle cx="411" cy="135" r="48" fill="#ffe5ae"/>
+        <path fill="#ab6989" d="M0 176l160-55 91 43 80-29 83 41 74-47 112 36v80H0z"/>
+        <path fill="#704e82" d="M0 106l100 30 70 41 70-14 142 47 110-45 108-58v128H0z"/>
+        <path fill="url(#lake)" d="M0 204h600v134H0z"/>
+        <path fill="#ffc6a0" d="M378 209h68l-44 4 59 5-78 2 46-5zm-10 19h90l-54 5 32 5-82 2 48-6z"/>
+        <path fill="#39376c" d="M0 135l87 28 116 47 81 11-284 7zm600 16-89 43-66 12 155 9z"/>
+        <path fill="#191e47" d="M0 170l82 47 110 21 64 22 144 31 200-67v114H0z"/>
+        <path fill="#101632" d="M0 320l151-28 84 9 245-54 120-65v156H0z"/>
+      </svg>
+      <div class="tile"><div id="mark">▶</div><b id="title">Your app</b><img hidden id="image" alt="Custom banner"></div>
+    </div>
+    <div class="caption">Sample TV icon · Your final picture may look different</div>
+  </div>
+  <div id="progress" hidden role="status"><strong id="result"></strong><small id="next"></small><progress aria-label="Working"></progress><details><summary>Technical details</summary><pre id="log"></pre></details></div>
+  <div class="row"><h2>Saved apps</h2><em>Since opening Site2TV</em></div>
+  <div id="apps">Apps you create will appear here.</div>
+</aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">Using Site2TV</h2><button class="quiet" id="closeGuide" aria-label="Close help">✕</button></div>
+  <p>Use an Android TV or Google TV. A TV with a different system needs a compatible Android TV box or streaming stick.</p>
+  <details open><summary>Make your first app</summary>
+    <ol>
+      <li>Copy the address of a website you trust. Paste it into step 1. Choose a short name or leave it blank.</li>
+      <li>Check the TV name in step 2. If it’s missing, use <b>Connect it here</b>. You can also save the app on this computer and install it later.</li>
+      <li>Press the green button. Keep Site2TV and its Terminal window open until you see the result. If you selected a TV, the app opens there automatically.</li>
+    </ol>
+  </details>
+  <details><summary>Open the app again or update it</summary>
+    <p>On your TV, open <b>Home → Apps</b> and look for your app name. You can close Site2TV on your computer after installation.</p>
+    <p>To update the app, enter the same website and install again. Different pages on the same site share one app, even if you change the name.</p>
+  </details>
+  <details><summary>Use your remote</summary>
+    <p>Move with the arrows. Press <b>OK</b> to select. During full-screen playback, OK pauses or resumes and Left or Right skips 10 seconds when seeking is available.</p>
+    <p>Press <b>Back</b> to close a menu or return to the previous screen. Hold Menu or Play/Pause to turn on a pointer if the arrows can’t reach something. Back turns it off.</p>
+  </details>
+  <details><summary>What is an APK?</summary>
+    <p>An APK is the Android app installation file. Site2TV saves it in the <b>dist</b> folder inside the project. On a Mac, choose <b>Show in Finder</b> under Saved apps.</p>
+    <p>While Site2TV is running, choose a TV and click <b>Install &amp; open</b> beside a saved app. Restarting Site2TV clears the list, but the files stay on your computer.</p>
+  </details>
+  <details><summary>The website or video won’t load</summary>
+    <p>Check that the link opens in your browser and that the TV is online. If the TV offers a retry, press OK once. Some sites restrict playback inside TV apps.</p>
+    <p>If the TV disconnects, reconnect it in step 2. Once the app is saved, use <b>Install &amp; open</b> under Saved apps to avoid creating it again.</p>
+  </details>
+  <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<dialog id="pair" aria-labelledby="connectTitle">
+  <div class="row"><h2 id="connectTitle">Connect your TV</h2><button class="quiet" id="closeConnect" aria-label="Close connection guide">✕</button></div>
+  <ol>
+    <li>Connect the TV and this computer to the same trusted Wi-Fi.</li>
+    <li>On the TV, open <b>Settings → System → Developer options</b>. Turn on <b>Wireless debugging</b> or <b>Network debugging</b>. Menu names vary by TV.</li>
+    <li>Enter the <b>IP address &amp; port</b> from the main Wireless debugging screen. Include the colon and last number.</li>
+  </ol>
+  <details><summary>I can’t find Developer options</summary>
+    <p>Look under <b>Settings → System → About</b> or <b>Device Preferences → About</b>. Select <b>Android TV OS build</b> or <b>Build</b> seven times. Go back and look for Developer options. Some TVs don’t offer wireless debugging.</p>
+  </details>
+  <details><summary>My TV shows a pairing code</summary>
+    <p>First-time pairing happens outside Site2TV. On the TV, select <b>Pair device with pairing code</b>. On this computer, open Android Studio, choose <b>Pair Devices Using Wi-Fi</b> from the device menu, then choose the pairing code option. Select your TV and enter the code there.</p>
+    <p>Return to the TV’s main Wireless debugging screen. Use the connection address shown there. Never enter the six-digit code in the address box.</p>
+    <a href="https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi" target="_blank" rel="noopener noreferrer">Android’s pairing guide ↗</a>
+  </details>
+  <details><summary>My TV only shows an IP address</summary>
+    <p>For older TVs with Network debugging, find the IP address in the connected network’s settings. Enter it by itself if the TV gives no port. Site2TV will try port 5555.</p>
+  </details>
+  <form id="network">
+    <label for="address">TV address</label>
+    <input id="address" placeholder="Example: 192.168.1.9:34481" required spellcheck="false" aria-describedby="addressTip">
+    <small id="addressTip">This address can change. After clicking Connect, approve this computer on your TV if asked.</small>
+    <p id="problem" role="alert"></p>
+    <div class="row"><button type="button" class="quiet" id="cancel">Cancel</button><button class="primary">Connect</button></div>
+  </form>
+</dialog>
+</body></html>

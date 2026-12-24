@@ -32,7 +32,7 @@ export async function open(url?: string): Promise<void> {
   requests.length = 0;
   await adb("shell", "am", "force-stop", APP);
   await adb("logcat", "-c");
-  const answer = await adb("shell", "am", "start", "-W", "-n", `${APP}/tv.site2.shell.MainActivity`, ...(url ? ["--es", "debugUrl", url] : []));
+  const answer = await adb("shell", "am", "start", "-W", "-n", `${APP}/tv.site2.shell.MainActivity`, ...(url ? ["--es", "debugUrl", "'" + url.replaceAll("'", "'\\''") + "'"] : []));
   for (let i = 0; i < 50; i++) {
     if ((await adb("logcat", "-d", "-s", "S2TV")).includes("webview=")) return;
     await sleep(200);
@@ -110,6 +110,7 @@ async function isShown(view: string): Promise<boolean> {
   return flags[1] === "V";
 }
 
+export const splashIsShown = () => isShown("StatusScreen");
 export const pageIsShown = () => isShown("WebView");
 /** Title, clock and progress bar over a video. */
 export const barIsShown = () => isShown("PlayerOverlay");

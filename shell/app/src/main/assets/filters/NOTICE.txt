@@ -1,0 +1,8 @@
+Domain list adapted by Site2TV on 2026-12-24
+Derived from The EasyList authors (https://easylist.to/) and uBlock Origin uAssets contributors.
+GPL version 3, see COPYING. The editable list is included in this APK as domains.txt.
+Extracted unconditional domain rules only, sorted and deduplicated. No affiliation or endorsement.
+https://easylist.to/easylist/easylist.txt (50822 rules)
+https://easylist.to/easylist/easyprivacy.txt (43736 rules)
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt (36 rules)
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt (90 rules)

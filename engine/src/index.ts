@@ -388,6 +388,8 @@ function start(bridge: Bridge): void {
     if (!v) return null;
     return {
       playing: !v.paused && !v.ended,
+      loading: !v.paused && !v.ended && v.readyState < v.HAVE_FUTURE_DATA,
+      encrypted: !!v.mediaKeys,
       ended: v.ended,
       muted: v.muted || v.volume === 0,
       time: v.currentTime,
@@ -525,7 +527,7 @@ function start(bridge: Bridge): void {
 
   // Media events neither bubble nor leave shadow roots, but each root can capture them.
   const watchMedia = (root: Document | ShadowRoot) => {
-    for (const type of ["play", "playing", "pause", "seeked", "loadedmetadata", "ended", "emptied", "volumechange"]) {
+    for (const type of ["play", "playing", "waiting", "pause", "seeked", "loadedmetadata", "ended", "emptied", "volumechange"]) {
       root.addEventListener(type, reportVideo, true);
     }
     // Not "play": some players call play() on an empty video at the first tap, only to unlock it.

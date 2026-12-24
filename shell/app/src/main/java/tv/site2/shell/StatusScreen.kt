@@ -33,7 +33,7 @@ class StatusScreen(context: Context) : LinearLayout(context) {
 
     fun splash() {
         isError = false
-        message.text = ""
+        message.setText(R.string.loading)
         visibility = VISIBLE
     }
 

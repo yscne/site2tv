@@ -31,6 +31,7 @@ class PlayerSession(private val overlay: PlayerOverlay, private val resume: Resu
         var duration = 0.0
         var share = 0.0
         var src = ""
+        var encrypted = false
     }
 
     private val videos = LinkedHashMap<String, Video>()
@@ -92,12 +93,17 @@ class PlayerSession(private val overlay: PlayerOverlay, private val resume: Resu
         video.time = state.optDouble("time", 0.0)
         video.duration = state.optDouble("duration", 0.0)
         video.src = state.optString("src")
+        video.encrypted = state.optBoolean("encrypted")
         video.share = if (from == NATIVE) 1.0 else host.screenShare(state.optDouble("width", 0.0), state.optDouble("height", 0.0))
         host.onPlaying(videos.values.any { it.playing })
 
         // Small or muted videos are usually previews, unless the user has just asked for one.
         val asked = expected || SystemClock.uptimeMillis() - pressedAt < 15_000
         val isMain = !video.muted && video.share >= if (asked) 0.05 else 0.2
+        // A play event may precede the manifest and duration. Try again once
+        // metadata arrives, before the web player has advanced appreciably.
+        if (video.playing && frame == from && from != NATIVE && wasLoading && !video.loading &&
+            video.time < 3 && tryNative(video)) return
         if (video.playing && isMain && !isOpen && dismissed != from) {
             open(video)
             if (frame == NATIVE) return
@@ -120,7 +126,12 @@ class PlayerSession(private val overlay: PlayerOverlay, private val resume: Resu
 
     private fun open(video: Video) {
         expected = false
-        if (nativeFailedOn == host.pageUrl || !host.openNative(video.src, video.time, video.duration)) return fill(video)
+        if (!tryNative(video)) fill(video)
+    }
+
+    private fun tryNative(video: Video): Boolean {
+        if (video.encrypted || nativeFailedOn == host.pageUrl || !host.openNative(video.src, video.time, video.duration)) return false
+        if (frame == video.frame) host.send(video.frame, JSONObject().put("t", "fullscreen").put("on", false))
         host.send(video.frame, media("pause"))
         video.playing = false
         behind = video
@@ -131,6 +142,7 @@ class PlayerSession(private val overlay: PlayerOverlay, private val resume: Resu
         native.time = video.time
         native.duration = video.duration
         show(native)
+        return true
     }
 
     /** Back to the page's own player, at the same spot. Not tried again on this page. */
@@ -252,7 +264,7 @@ class PlayerSession(private val overlay: PlayerOverlay, private val resume: Resu
     }
 
     private fun show(video: Video) =
-        overlay.show(host.pageTitle, status(video), target ?: video.time, video.duration, stay = !video.playing)
+        overlay.show(host.pageTitle, status(video), target ?: video.time, video.duration, stay = video.loading || !video.playing)
 
     private fun status(video: Video) =
         host.text(if (video.loading) R.string.loading else if (video.playing) R.string.playing else R.string.paused)

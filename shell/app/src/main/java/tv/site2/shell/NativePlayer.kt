@@ -14,6 +14,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.TransferListener
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
@@ -22,7 +23,9 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 
 /** Address of a stream, with the headers the page itself used for it. */
-data class Stream(val url: String, val headers: Map<String, String>)
+data class Stream(val url: String, val headers: Map<String, String>) {
+    val seenAt = android.os.SystemClock.uptimeMillis()
+}
 
 /**
  * Plays an unprotected stream with Android's own player, which is smoother than a web page on slow
@@ -30,7 +33,7 @@ data class Stream(val url: String, val headers: Map<String, String>)
  * [PlayerSession] controls both alike. A null report means: cannot play this, use the page.
  */
 @OptIn(UnstableApi::class)
-class NativePlayer(private val context: Context, private val report: (JSONObject?) -> Unit) : Player.Listener {
+class NativePlayer(private val context: Context, private val filter: NetworkFilter, private val report: (JSONObject?) -> Unit) : Player.Listener {
     val view = PlayerView(context).apply {
         useController = false
         isFocusable = false
@@ -82,9 +85,13 @@ class NativePlayer(private val context: Context, private val report: (JSONObject
         val headers = stream.headers.filterKeys { it.equals("Referer", true) || it.equals("Origin", true) }
         val http = DefaultHttpDataSource.Factory().setUserAgent(userAgent).setDefaultRequestProperties(headers)
             .setTransferListener(counter)
+        val filtered = ResolvingDataSource.Factory(http) { spec ->
+            if (filter.blocks(spec.uri.host)) throw java.io.IOException("Blocked advertising or analytics host")
+            spec
+        }
         val sound = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build()
         player = ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(http))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(filtered))
             .setAudioAttributes(sound, true)
             .build()
             .also {
@@ -127,7 +134,7 @@ class NativePlayer(private val context: Context, private val report: (JSONObject
             .put("playing", player.playWhenReady && player.playbackState != Player.STATE_ENDED)
             .put("ended", player.playbackState == Player.STATE_ENDED)
             .put("muted", false)
-            .put("loading", !started)
+            .put("loading", !started || player.playbackState == Player.STATE_BUFFERING)
             .put("time", player.currentPosition / 1000.0)
             .put("duration", if (live) 0.0 else player.duration / 1000.0)
     }

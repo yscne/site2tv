@@ -9,6 +9,8 @@ export interface View {
 
 export interface VideoState {
   playing: boolean;
+  loading: boolean;
+  encrypted: boolean;
   ended: boolean;
   muted: boolean;
   time: number;

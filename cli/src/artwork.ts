@@ -53,4 +53,4 @@ export async function renderBanner(site: SiteInfo, icon: Buffer): Promise<Buffer
   return sharp(Buffer.from(svg)).composite([{ input: mark, left: 48, top: 104 }]).png().toBuffer();
 }
 
-export const fitBanner = (file: string) => sharp(file).resize(640, 360, { fit: "cover" }).png().toBuffer();
+export const fitBanner = (file: string | Buffer) => sharp(file).resize(640, 360, { fit: "cover" }).png().toBuffer();

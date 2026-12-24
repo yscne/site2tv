@@ -2,6 +2,7 @@
 <resources>
     <string name="playing">Playing</string>
     <string name="loading">Loading…</string>
+    <string name="slow_start">Still loading…\nWait or press OK to retry.</string>
     <string name="paused">Paused</string>
     <string name="live">Live</string>
     <string name="resumed">Resumed at %1$s</string>

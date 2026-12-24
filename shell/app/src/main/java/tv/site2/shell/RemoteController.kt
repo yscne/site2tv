@@ -36,6 +36,7 @@ class RemoteController(private val touchTarget: () -> View, private val host: Ho
         private set
 
     override fun onPageStarted(frame: String) {
+        cancelBack()
         levels.clear()
         editing.clear()
         levels.addLast(Level(frame, 0.0, 0.0))
@@ -64,7 +65,8 @@ class RemoteController(private val touchTarget: () -> View, private val host: Ho
             "enter" -> enter(message)
             "exit" -> exit(message.optString("dir"))
             "back" -> {
-                touchTarget().removeCallbacks(backTimeout)
+                if (pendingBack == null) return
+                cancelBack()
                 if (!message.optBoolean("handled")) host.onBackUnhandled()
             }
         }
@@ -97,13 +99,23 @@ class RemoteController(private val touchTarget: () -> View, private val host: Ho
     /** Physical pixels per CSS pixel, or null before the page has said. */
     val scale: Double? get() = view.optDouble("scale").takeUnless { it.isNaN() }
 
-    private val backTimeout = Runnable { host.onBackUnhandled() }
+    private var pendingBack: View? = null
+    private val backTimeout = Runnable {
+        pendingBack = null
+        host.onBackUnhandled()
+    }
+
+    private fun cancelBack() {
+        pendingBack?.removeCallbacks(backTimeout)
+        pendingBack = null
+    }
 
     /** Lets the page close its own dialog first. A page that has hung must not swallow the key. */
     fun onBack() {
+        if (pendingBack != null) return
         val view = touchTarget()
-        view.removeCallbacks(backTimeout)
-        view.postDelayed(backTimeout, 400)
+        pendingBack = view
+        view.postDelayed(backTimeout, 1200)
         key("back")
     }
 

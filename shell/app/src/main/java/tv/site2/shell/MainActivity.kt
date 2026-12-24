@@ -11,6 +11,8 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.webkit.ServiceWorkerClient
+import android.webkit.ServiceWorkerController
 import android.webkit.CookieManager
 import android.webkit.JsResult
 import android.webkit.PermissionRequest
@@ -41,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var userAgent: String
     private lateinit var startUrl: String
 
+    private lateinit var filter: NetworkFilter
     private lateinit var native: NativePlayer
     private lateinit var home: HomeScreen
     /** Null when the site's profile has no rows. The website itself is the start screen then. */
@@ -81,7 +84,9 @@ class MainActivity : ComponentActivity() {
         remote = RemoteController({ fullscreen?.first ?: web }, RemoteHost())
         player = PlayerSession(overlay, ResumeStore(getSharedPreferences("resume", MODE_PRIVATE)), PlayerHost())
         pointer = PointerOverlay(this, { fullscreen?.first ?: web }, remote::tap)
-        native = NativePlayer(this) { player.onVideo(PlayerSession.NATIVE, it) }
+        filter = NetworkFilter(applicationContext)
+        ServiceWorkerController.getInstance().setServiceWorkerClient(FilteredWorker(filter))
+        native = NativePlayer(this, filter) { player.onVideo(PlayerSession.NATIVE, it) }
         home = HomeScreen(this, android.graphics.Color.parseColor(site.color), { openFromHome(it.link, it.label) }) { openFromHome(startUrl, null) }
 
         root = FrameLayout(this)
@@ -309,7 +314,8 @@ class MainActivity : ComponentActivity() {
             feed?.load()
             return
         }
-        val url = failedUrl ?: startUrl
+        navigation++
+        val url = failedUrl ?: web.url?.takeIf { it != BLANK } ?: startUrl
         failedUrl = null
         status.splash()
         web.loadUrl(url)
@@ -366,7 +372,10 @@ class MainActivity : ComponentActivity() {
             if (queries != null) pageRows(found)
         }
         override fun onUserPressed() = player.onUserPressed()
-        override fun onBackUnhandled() = leavePage()
+        override fun onBackUnhandled() {
+            if (player.close(pause = true)) return
+            fullscreen?.second?.onCustomViewHidden() ?: leavePage()
+        }
     }
 
     private inner class PlayerHost : PlayerSession.Host {
@@ -383,8 +392,15 @@ class MainActivity : ComponentActivity() {
         override fun openNative(src: String, time: Double, duration: Double): Boolean {
             val pattern = site.stream ?: return false
             // A page that plays from a blob has fetched the stream itself, which was noticed on the way.
-            val found = if (NavigationPolicy.hostOf(src) == null) stream else Stream(src, mapOf("Referer" to pageUrl)).takeIf { pattern.containsMatchIn(src) }
+            val observed = stream
+            val found = when {
+                src.startsWith("blob:") -> observed
+                NavigationPolicy.hostOf(src) == null || !pattern.containsMatchIn(src) -> null
+                observed?.url == src -> observed
+                else -> Stream(src, mapOf("Referer" to pageUrl))
+            }
             native.open(found ?: return false, userAgent, time, duration)
+            stream = null
             // Some TVs draw the page's video on a hardware layer of its own, which would cover this one.
             web.visibility = View.INVISIBLE
             return true
@@ -401,11 +417,50 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // A script-only HTML shell can commit long before a site draws its first screen.
+    // Keep the splash only for empty pages, and keep checking even after offering retry.
+    private var navigation = 0
+
+    private fun waitForContent(view: WebView, generation: Int, started: Long) {
+        fun active() = !isDestroyed && view === web && generation == navigation &&
+            browsing && failedUrl == null && status.visibility == View.VISIBLE
+        if (!active()) return
+        val ready = """
+            (() => {
+              const body = document.body;
+              if (!body) return false;
+              if (body.innerText.trim()) return true;
+              return Array.from(body.querySelectorAll('img,video,audio,iframe,canvas,svg,input,button,[role],a')).some(
+                el => el.getClientRects().length
+              ) || Array.from(body.children).some(el => el.shadowRoot || el.offsetHeight > 0);
+            })()
+        """.trimIndent()
+        view.evaluateJavascript(ready) { result ->
+            if (!active()) return@evaluateJavascript
+            if (result != "false") {
+                status.dismiss()
+                return@evaluateJavascript
+            }
+            if (!status.isError && SystemClock.uptimeMillis() - started >= 15000) {
+                status.error(getString(R.string.slow_start))
+            }
+            root.postDelayed({ waitForContent(view, generation, started) }, 500)
+        }
+    }
+
+    private class FilteredWorker(val filter: NetworkFilter) : ServiceWorkerClient() {
+        override fun shouldInterceptRequest(request: WebResourceRequest) = filter.intercept(request)
+    }
+
     private inner class Pages : WebViewClient() {
         /** Runs on a background thread, for every request of every frame. */
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            filter.intercept(request)?.let { return it }
             val url = request.url.toString()
-            if (site.stream?.containsMatchIn(url) == true) root.post { stream = Stream(url, request.requestHeaders) }
+            if (request.method == "GET" && site.stream?.containsMatchIn(url) == true) {
+                val candidate = Stream(url, request.requestHeaders)
+                root.post { stream = candidate }
+            }
             return null
         }
 
@@ -425,6 +480,7 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            navigation++
             if (!settled) policy.adopt(url)
         }
 
@@ -437,7 +493,7 @@ class MainActivity : ComponentActivity() {
             forgetHistory = false
             earlyOk = null
             settled = true
-            if (failedUrl == null) status.dismiss()
+            waitForContent(view, ++navigation, SystemClock.uptimeMillis())
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

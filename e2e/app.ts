@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { beacons, requests, startFixtures } from "../fixtures/server.ts";
 import {
-  adb, APP, barIsShown, crashPage, eventually, focusedItem, mark, nativeState, open, pageIsShown, press, screenText, sleep, until, untilPage, wipe,
+  adb, APP, barIsShown, crashPage, eventually, focusedItem, mark, nativeState, open, pageIsShown, press, screenText, sleep, splashIsShown, until, untilPage, wipe,
 } from "./tv.ts";
 
 const SITE = "http://localhost:18001";
@@ -61,6 +61,15 @@ async function controls(fills: (b: (typeof beacons)[number]) => boolean): Promis
 }
 
 const scenarios: Record<string, () => Promise<void>> = {
+  "slow startup shows retry and recovers without a reload": async () => {
+    await open(SITE + "/slow.html");
+    await sleep(2500);
+    assert.equal(await splashIsShown(), true);
+    await eventually("retry prompt", async () => /Still loading/.test(await screenText()), 20000);
+    await eventually("page revealed", async () => !(await splashIsShown()), 15000);
+    assert.equal(requests.filter(p => p === "/slow.html").length, 1);
+  },
+
   async "iframe player: real fullscreen and controls"() {
     await start("/watch.html");
     await controls((b) => b.event === "fullscreen-on");

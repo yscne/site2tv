@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { buildEngine } from "../../scripts/build-engine.ts";
 import { gradle, HOME, requireSdk, signingKey } from "./android.ts";
 import { fitBanner, renderBanner, renderIcon } from "./artwork.ts";
@@ -11,7 +11,7 @@ const SHELL = resolve(import.meta.dirname, "../../shell");
 export interface BuildOptions {
   name?: string;
   profile?: string;
-  banner?: string;
+  banner?: string | Buffer;
   out?: string;
   log: (line: string) => void;
 }
@@ -83,6 +83,7 @@ export async function buildApp(address: string, options: BuildOptions): Promise<
   const output = join(SHELL, "app/build/outputs/apk/release");
   const { elements } = JSON.parse(readFileSync(join(output, "output-metadata.json"), "utf8"));
   const target = resolve(options.out ?? `${id.replace(/^tv\.site2\./, "")}.apk`);
+  mkdirSync(dirname(target), { recursive: true });
   copyFileSync(join(output, elements[0].outputFile), target);
   return target;
 }
