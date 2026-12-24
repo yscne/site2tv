@@ -1,0 +1,26 @@
+node_modules/
+fixtures/media/
+shell/.gradle/
+shell/build/
+shell/app/build/
+shell/local.properties
+shell/app/src/main/assets/engine.js
+*.apk
+*.jks
+dist/
+
+# Local settings, credentials and build artifacts
+.DS_Store
+.idea/
+*.iml
+.kotlin/
+.env
+.env.*
+!.env.example
+*.keystore
+*.p12
+*.pem
+*.aab
+keystore.properties
+coverage/
+*.log

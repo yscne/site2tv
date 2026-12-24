@@ -1,0 +1,31 @@
+{
+  "url": "http://localhost:18001/",
+  "color": "#2d5a88",
+  "stream": "/media/[a-z]+\\.(m3u8|mpd)$",
+  "rows": [
+    {
+      "title": "From a feed",
+      "json": "http://localhost:18001/feed.json",
+      "items": "films",
+      "link": "/watch.html?v={id}",
+      "label": "{title}",
+      "image": "{pics.0.url}"
+    },
+    {
+      "title": "Broken feed",
+      "json": "http://localhost:18001/missing.json",
+      "items": "",
+      "link": "/{id}",
+      "label": "{id}"
+    },
+    {
+      "title": "From a page",
+      "page": "http://localhost:18001/lazy-cards.html",
+      "items": ".film",
+      "link": "a",
+      "label": "h3",
+      "image": ".pic"
+    }
+  ],
+  "page": {}
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<title>Late player</title>
+<style>
+  body { margin: 0; background: #000; font: 16px system-ui; color: #fff; overflow: hidden }
+  video { width: 100vw; height: 100vh; display: block }
+  #big { position: absolute; inset: 0; margin: auto; width: 90px; height: 90px; border-radius: 50%; border: 0; font-size: 36px }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 10px; background: #000a }
+  [hidden] { display: none }
+  /* JW Player and others keep the video invisible until it plays. */
+  #root:not(.playing) video { visibility: hidden; opacity: 0 }
+  .playing #big { display: none }
+</style>
+<a id="logo" href="#" style="position:absolute;top:4px;left:4px;z-index:2;color:#fff">Logo</a>
+<div id="root" tabindex="0" hidden>
+  <video src="/media/clip.mp4" preload="metadata" playsinline></video>
+  <button id="big" aria-label="Play">▶</button>
+  <div id="bar"><button id="toggle">Play/Pause</button><button id="full">Fullscreen</button></div>
+</div>
+<script>
+  const video = document.querySelector("video");
+  const root = document.getElementById("root");
+  let depth = 0;
+  for (let w = window; w !== w.parent; w = w.parent) depth++;
+  const beacon = (event, detail) =>
+    navigator.sendBeacon("/beacon", JSON.stringify({ event, detail, origin: location.origin, depth, paused: video.paused, time: video.currentTime }));
+
+  // Real players ignore scripted clicks; this one does too, and says so.
+  const onTrusted = (id, action) =>
+    document.getElementById(id).addEventListener("click", (e) => {
+      if (!e.isTrusted) return beacon("untrusted-click", id);
+      beacon("trusted-click", id);
+      action();
+    });
+  const toggle = () => (video.paused ? video.play() : video.pause());
+  onTrusted("big", toggle);
+  onTrusted("toggle", toggle);
+  onTrusted("full", () => root.requestFullscreen().then(() => beacon("fullscreen"), (e) => beacon("fullscreen-failed", String(e))));
+
+  for (const type of ["play", "playing", "pause", "seeked", "error"]) video.addEventListener(type, () => beacon(type));
+  // Says when the clock has really moved, however slowly this machine decodes video.
+  let reported = false;
+  video.addEventListener("timeupdate", () => {
+    if (reported || video.currentTime < 1) return;
+    reported = true;
+    beacon("progress");
+  });
+  video.addEventListener("play", () => root.classList.add("playing"));
+  addEventListener("resize", () => beacon("resize", `${innerWidth}x${innerHeight}`));
+  document.addEventListener("fullscreenchange", () => beacon(document.fullscreenElement ? "fullscreen-on" : "fullscreen-off"));
+  // Many real players build their controls well after the page has loaded.
+  setTimeout(() => { root.hidden = false; beacon("built"); }, 1500);
+  beacon("loaded");
+</script>

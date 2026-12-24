@@ -1,0 +1,59 @@
+{
+  "$schema": "./schema.json",
+  "match": [
+    "archive.org"
+  ],
+  "name": "Internet Archive",
+  "start": "/details/movies",
+  "rows": [
+    {
+      "title": "Silent classics",
+      "json": "/advancedsearch.php?q=collection:silent_films%20AND%20mediatype:movies%20AND%20year:%5B1890%20TO%201929%5D&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    },
+    {
+      "title": "Film noir",
+      "json": "/advancedsearch.php?q=collection:Film_Noir%20AND%20mediatype:movies%20AND%20licenseurl:*publicdomain*%20AND%20year:%5B1900%20TO%201963%5D&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    },
+    {
+      "title": "Comedies",
+      "json": "/advancedsearch.php?q=collection:Comedy_Films%20AND%20mediatype:movies%20AND%20licenseurl:*publicdomain*%20AND%20year:%5B1900%20TO%201950%5D%20AND%20NOT%20title:(sex%20OR%20nudist)&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    },
+    {
+      "title": "Blender open movies",
+      "json": "/advancedsearch.php?q=mediatype:movies%20AND%20licenseurl:*creativecommons.org*%20AND%20subject:%28blender%20AND%20%22open%20movie%22%29&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    },
+    {
+      "title": "NASA",
+      "json": "/advancedsearch.php?q=collection:nasa%20AND%20mediatype:movies&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    },
+    {
+      "title": "Old adverts and classroom films",
+      "json": "/advancedsearch.php?q=collection:prelinger%20AND%20mediatype:movies&fl%5B%5D=identifier&fl%5B%5D=title&sort%5B%5D=downloads%20desc&rows=24&output=json",
+      "items": "response.docs",
+      "link": "/details/{identifier}",
+      "label": "{title}",
+      "image": "/services/img/{identifier}"
+    }
+  ],
+  "stream": "^https://[^/]*archive\\.org/.+\\.(mp4|m4v)(\\?|$)"
+}

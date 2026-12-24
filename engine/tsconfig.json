@@ -1,0 +1,6 @@
+{
+  // Old TVs run old browsers: this refuses language features newer than Chrome 90 knows.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2021", "DOM", "DOM.Iterable"], "types": [] },
+  "include": ["src"]
+}

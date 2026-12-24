@@ -1,0 +1,27 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'self' 'nonce-a'">
+<title>Tuned</title>
+<style nonce="a">
+  body { margin: 0; font: 16px system-ui; background: #14161c; color: #eee }
+  .ad { height: 60px; background: #a33 }
+  .odd { display: block; margin: 20px; width: 200px; height: 60px; background: #2d5a88 }
+  video { display: block; margin: 12px 20px; width: 400px; height: 225px; background: #000 }
+</style>
+<a class="ad" id="ad" href="/ad">Advert</a>
+<a href="/" id="home">Home</a>
+<span class="odd" id="odd">Reachable only through the profile</span>
+<video id="teaser" src="/media/clip.mp4" preload="none"></video>
+<div id="film"><video id="main" src="/media/clip.mp4" preload="none"></video></div>
+<x-card></x-card>
+<script>
+  customElements.define("x-card", class extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "closed" });
+      root.adoptedStyleSheets = [new CSSStyleSheet()];
+      root.innerHTML = `<a class="ad" href="/ad2">Shadow advert</a>`;
+      window.shadowAd = root.querySelector(".ad");
+    }
+  });
+</script>

@@ -1,0 +1,14 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch</title>
+<style>
+  body { margin: 0; font: 16px system-ui; background: #14161c; color: #eee }
+  nav { padding: 12px 24px; background: #20242e }
+  a { color: inherit }
+  iframe { display: block; margin: 16px auto; width: 640px; height: 360px; border: 2px solid #444 }
+  .related { display: flex; gap: 16px; padding: 0 24px }
+</style>
+<nav><a href="/">Home</a></nav>
+<iframe id="player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+<div class="related"><a href="/watch.html?v=100">Next A</a><a href="/watch.html?v=101">Next B</a></div>
+<script>document.getElementById("player").src = "http://127.0.0.1:18002/" + (location.search.includes("late") ? "late.html" : location.search);</script>

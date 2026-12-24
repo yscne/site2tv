@@ -1,0 +1,36 @@
+{
+  "name": "site2tv",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn a video website into an Android TV APK",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "engine": "node scripts/build-engine.ts",
+    "schema": "node cli/src/profile.ts",
+    "media": "sh scripts/make-media.sh",
+    "fixtures": "node fixtures/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p engine",
+    "test:tv": "node e2e/app.ts",
+    "pretest": "npm run engine",
+    "check": "npm run typecheck && npm test",
+    "test:android": "cd shell && ./gradlew :app:testDebugUnitTest"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "site2tv": "cli/src/main.ts"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  }
+}

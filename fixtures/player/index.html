@@ -1,0 +1,68 @@
+<!doctype html>
+<title>Player</title>
+<style>
+  body { margin: 0; background: #000; font: 16px system-ui; color: #fff; overflow: hidden }
+  video { width: 100vw; height: 100vh; display: block }
+  #big { position: absolute; inset: 0; margin: auto; width: 90px; height: 90px; border-radius: 50%; border: 0; font-size: 36px }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 10px; background: #000a }
+  .playing #big { display: none }
+</style>
+<div id="root">
+  <video src="/media/clip.mp4" preload="metadata" playsinline></video>
+  <button id="big" aria-label="Play">▶</button>
+  <div id="bar"><button id="toggle">Play/Pause</button><button id="full">Fullscreen</button></div>
+</div>
+<script>
+  const video = document.querySelector("video");
+  const root = document.getElementById("root");
+  let depth = 0;
+  for (let w = window; w !== w.parent; w = w.parent) depth++;
+  const beacon = (event, detail) =>
+    navigator.sendBeacon("/beacon", JSON.stringify({ event, detail, origin: location.origin, depth, paused: video.paused, time: video.currentTime }));
+
+  // Real players ignore scripted clicks; this one does too, and says so.
+  const onTrusted = (id, action) =>
+    document.getElementById(id).addEventListener("click", (e) => {
+      if (!e.isTrusted) return beacon("untrusted-click", id);
+      // ?deaf: on screen, but not listening for the first seconds.
+      if (location.search.includes("deaf") && performance.now() < 3000) {
+        document.createElement("video").play().catch(() => {});
+        video.dispatchEvent(new Event("play"));
+        return beacon("ignored-click", id);
+      }
+      beacon("trusted-click", id);
+      action();
+    });
+  // ?empty: the video gets its source only when the player starts it.
+  if (location.search.includes("empty")) {
+    video.removeAttribute("src");
+    video.load();
+  }
+  const toggle = () => {
+    if (!video.hasAttribute("src") && location.search.includes("empty")) video.src = "/media/clip.mp4";
+    return playPause();
+  };
+  const playPause = () => (video.paused ? video.play() : video.pause());
+  onTrusted("big", toggle);
+  onTrusted("toggle", toggle);
+  onTrusted("full", () => root.requestFullscreen().then(() => beacon("fullscreen"), (e) => beacon("fullscreen-failed", String(e))));
+
+  // Many sites fetch the stream themselves and play it from a blob. ?native, ?native=missing.m3u8, ?native=film.mpd
+  const stream = new URLSearchParams(location.search).get("native");
+  if (stream !== null) {
+    fetch(`/media/${stream || "clip.m3u8"}`);
+    fetch("/media/small.mp4").then((r) => r.blob()).then((blob) => (video.src = URL.createObjectURL(blob)));
+  }
+  for (const type of ["play", "playing", "pause", "seeked", "error"]) video.addEventListener(type, () => beacon(type));
+  // Says when the clock has really moved, however slowly this machine decodes video.
+  let reported = false;
+  video.addEventListener("timeupdate", () => {
+    if (reported || video.currentTime < 1) return;
+    reported = true;
+    beacon("progress");
+  });
+  video.addEventListener("play", () => !video.paused && root.classList.add("playing"));
+  addEventListener("resize", () => beacon("resize", `${innerWidth}x${innerHeight}`));
+  document.addEventListener("fullscreenchange", () => beacon(document.fullscreenElement ? "fullscreen-on" : "fullscreen-off"));
+  beacon("loaded");
+</script>

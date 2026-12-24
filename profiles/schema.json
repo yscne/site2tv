@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "match": {
+      "description": "Sites that use this profile by themselves, subdomains included",
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)*$"
+      }
+    },
+    "name": {
+      "description": "Name of the app",
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "description": "Page to open first",
+      "type": "string",
+      "minLength": 1
+    },
+    "allow": {
+      "description": "Other sites the app may open without asking",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)*$"
+      }
+    },
+    "userAgent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "viewportWidth": {
+      "description": "Page width in CSS pixels. TVs use 960 by default",
+      "type": "integer",
+      "minimum": 320,
+      "maximum": 3840
+    },
+    "css": {
+      "description": "Extra styles for every page",
+      "type": "string"
+    },
+    "focusable": {
+      "description": "Elements the remote must reach but the app does not find",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "hidden": {
+      "description": "Elements to remove from every page",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "player": {
+      "description": "The main video, or the box around it",
+      "type": "string",
+      "minLength": 1
+    },
+    "rows": {
+      "description": "Rows of the native home screen",
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "json": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON feed to read"
+              },
+              "items": {
+                "type": "string",
+                "description": "Dotted path to the list, empty when the feed itself is the list"
+              },
+              "link": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Page of an item, for example /watch/{id}"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Name of an item, for example {title}"
+              },
+              "image": {
+                "description": "Picture of an item, for example {thumbnails.0.url}",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "json",
+              "items",
+              "link",
+              "label"
+            ],
+            "additionalProperties": false,
+            "description": "Row filled from a JSON feed. Braces hold dotted paths into each item."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "page": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Page of the site to read"
+              },
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Selector for each card"
+              },
+              "link": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Selector inside the card, optionally with @attribute. Default attribute: href"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Selector inside the card, optionally with @attribute. Default: its text"
+              },
+              "image": {
+                "description": "Selector inside the card, optionally with @attribute. Default: its picture",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "page",
+              "items",
+              "link",
+              "label"
+            ],
+            "additionalProperties": false,
+            "description": "Row read from a web page with CSS selectors. A bare @attribute means the card itself."
+          }
+        ]
+      }
+    },
+    "stream": {
+      "description": "Regular expression for the address of an unprotected HLS, DASH or MP4 stream. Matching videos play in Android's own player",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

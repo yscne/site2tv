@@ -1,0 +1,13 @@
+<!doctype html>
+<title>Lazy cards</title>
+<div id="list"></div>
+<script>
+  // Cards arrive in two batches, like a site that fetches its own catalogue.
+  const card = (i) => `<article class="film" data-id="${i}"><a href="watch.html?v=${i}"><span class="pic"
+    style="background-image:url(/media/poster${i % 2}.jpg)"></span></a><h3>  Film
+    ${i} </h3></article>`;
+  const add = (from, to) => { for (let i = from; i < to; i++) list.insertAdjacentHTML("beforeend", card(i)); };
+  setTimeout(() => add(0, 3), 700);
+  setTimeout(() => add(3, 6), 1300);
+</script>
+<article class="film"><h3>No link, must be skipped</h3></article>

@@ -1,0 +1,41 @@
+{
+  "$schema": "./schema.json",
+  "match": [
+    "framatube.org"
+  ],
+  "rows": [
+    {
+      "title": "Trending",
+      "json": "/api/v1/videos?sort=-trending&count=24&isLocal=true&nsfw=false",
+      "items": "data",
+      "link": "/w/{shortUUID}",
+      "label": "{name}",
+      "image": "{previewPath}"
+    },
+    {
+      "title": "New",
+      "json": "/api/v1/videos?sort=-publishedAt&count=24&isLocal=true&nsfw=false",
+      "items": "data",
+      "link": "/w/{shortUUID}",
+      "label": "{name}",
+      "image": "{previewPath}"
+    },
+    {
+      "title": "Most watched",
+      "json": "/api/v1/videos?sort=-views&count=24&isLocal=true&nsfw=false",
+      "items": "data",
+      "link": "/w/{shortUUID}",
+      "label": "{name}",
+      "image": "{previewPath}"
+    },
+    {
+      "title": "Most liked",
+      "json": "/api/v1/videos?sort=-likes&count=24&isLocal=true&nsfw=false",
+      "items": "data",
+      "link": "/w/{shortUUID}",
+      "label": "{name}",
+      "image": "{previewPath}"
+    }
+  ],
+  "stream": "/[^/?]+-master\\.m3u8(\\?|$)"
+}
