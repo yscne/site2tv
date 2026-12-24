@@ -7,8 +7,10 @@ screen or play matching unprotected streams with Android Media3.
 ## Build and open an app on your TV
 
 On macOS, double-click **Site2TV.command** in Finder. The first launch installs
-dependencies if needed. With dependencies installed, you can also run
-`npm start` and visit [the local builder](http://127.0.0.1:43127).
+dependencies if needed. From a terminal, you can also run `npm start` to launch
+the web UI on `http://127.0.0.1:43127` (it opens automatically on macOS; on
+other platforms, open that address in your browser). Building an APK requires
+Node.js 24+, JDK 17, and the Android SDK — see [Command line](#command-line).
 Keep the Terminal window open until the build finishes. Press Control+C to stop.
 
 1. Paste a trusted website address. Leave the name blank to use the site’s name.
@@ -23,7 +25,7 @@ and use **Connect it here**. Accept the prompt on the TV and refresh. Devices th
 require wireless pairing must first be paired with ADB.
 
 APKs stay in `dist/`. The **Saved apps** list lasts until the server stops.
-Use it to retry installation or reveal a file in Finder. The builder listens
+Use it to retry installation or reveal a file in Finder. The web UI listens
 only on this computer. The sample tile is illustrative unless you upload a banner.
 
 ## Command line
